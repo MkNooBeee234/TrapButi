@@ -1,0 +1,60 @@
+.traceBox {
+  max-width: 740px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.traceBox .card {
+  padding: clamp(16px, 3vw, 32px);
+}
+.traceBox h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  margin: 0;
+}
+.traceBox p,
+.traceBox dt {
+  color: #5c646d;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.traceBox label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  margin: 20px 0;
+}
+.traceBox input {
+  width: 100%;
+  min-width: 0;
+  background: #f7f5f3;
+  border: 1px dashed #bba9a4;
+  border-radius: 10px;
+  padding: 18px 12px;
+}
+.traceBox input::file-selector-button {
+  background: white;
+  border: 1px solid #e2dfda;
+  padding: 9px;
+  border-radius: 7px;
+  color: #5c1d24;
+  cursor: pointer;
+  margin-right: 12px;
+}
+.traceBox [role="status"] h2 {
+  margin-top: 26px;
+  color: #5c1d24;
+}
+.traceBox dl div {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #e2dfda;
+}
+.traceBox dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}

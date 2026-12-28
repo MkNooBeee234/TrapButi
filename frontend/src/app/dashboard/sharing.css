@@ -1,0 +1,85 @@
+.startShare {
+  width: 100%;
+  margin: 16px 0 0;
+}
+dialog:has(.shareBox) {
+  width: min(94vw, 570px);
+  overflow-wrap: anywhere;
+}
+dialog:has(.shareBox) > img,
+dialog:has(.shareBox) > .missing,
+dialog:has(.shareBox) > .editor,
+dialog:has(.shareBox) > p {
+  display: none;
+}
+.shareBox {
+  display: grid;
+  gap: 14px;
+}
+.shareBox h2 {
+  font-size: 20px;
+}
+.shareBox .choices {
+  max-height: 34vh;
+  overflow: auto;
+}
+.choices label,
+.methods,
+.shareHistory article {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.choices label,
+.shareBox section {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.choices label {
+  cursor: pointer;
+}
+.choices input {
+  accent-color: var(--wine);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.shareBox input:not([type="checkbox"], [type="search"]) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px;
+  margin: 6px 0;
+  font-size: 16px;
+}
+.shareBox .field {
+  margin-top: 10px;
+}
+.shareBox section p {
+  color: var(--wine);
+  margin: 10px 0;
+}
+.shareBox button:disabled {
+  opacity: 0.45;
+}
+.methods {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.methods button {
+  flex: auto;
+}
+.shareHistory article {
+  justify-content: space-between;
+  margin: 12px 0;
+  flex-wrap: wrap;
+  padding: 18px;
+}
+.shareHistory article > div {
+  flex: 1;
+  min-width: min(190px, 100%);
+}
+.shareHistory small {
+  margin-top: 5px;
+}

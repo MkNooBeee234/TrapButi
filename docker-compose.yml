@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: trapbuti
+      POSTGRES_USER: trapbuti
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a database password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "trapbuti", "-d", "trapbuti"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  backend:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env.admin
+        required: false
+    environment:
+      AUTH_DATABASE_URL: postgresql://trapbuti_auth:${TB_AUTH_PASSWORD:-}@db:5432/trapbuti
+      ADMIN_DATABASE_URL: postgresql://trapbuti_manager:${TB_ADMIN_PASSWORD:-}@db:5432/trapbuti
+      DASHBOARD_DATABASE_URL: postgresql://trapbuti_dashboard:${TB_DASHBOARD_PASSWORD:-}@db:5432/trapbuti
+      DESIGN_DATABASE_URL: postgresql://trapbuti_design:${TB_DESIGN_PASSWORD:-}@db:5432/trapbuti
+      TRADER_DATABASE_URL: postgresql://trapbuti_trader:${TB_TRADER_PASSWORD:-}@db:5432/trapbuti
+      MARKING_DATABASE_URL: postgresql://trapbuti_marking:${TB_MARKING_PASSWORD:-}@db:5432/trapbuti
+      REPORTS_DATABASE_URL: postgresql://trapbuti_reports:${TB_REPORTS_PASSWORD:-}@db:5432/trapbuti
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_BUCKET: ${R2_BUCKET:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    ports: ["127.0.0.1:3001:3001"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  frontend:
+    build: ./frontend
+    environment:
+      API_INTERNAL_URL: http://backend:3001
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  pgdata:

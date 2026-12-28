@@ -1,0 +1,74 @@
+.weekly {
+  margin-bottom: 20px;
+  min-width: 0;
+}
+.weekly .card {
+  padding: clamp(15px, 3vw, 26px);
+}
+.reportHead,
+.reportHead h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.reportHead {
+  justify-content: space-between;
+}
+.weekly p,
+.weekly small,
+.reportStats {
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.84;
+}
+.weekly small {
+  display: block;
+  margin-top: 4px;
+}
+.weekly select {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  max-width: 100%;
+  color: inherit;
+  background: transparent;
+}
+.weekly option {
+  color: #1f2428;
+}
+.reportStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 18px 0;
+}
+.reportStats strong {
+  display: block;
+  font-size: 24px;
+}
+.reportRows {
+  max-height: 355px;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+.reportRows article {
+  display: grid;
+  grid-template-columns: 0.55fr 1.4fr 1.3fr 1fr;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .reportStats,
+  .reportRows article {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reportRows article {
+    font-size: 13px;
+  }
+}

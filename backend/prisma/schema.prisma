@@ -1,0 +1,373 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  SUSPENDED
+  DELETED
+}
+
+enum Theme {
+  LIGHT
+  DARK
+}
+
+enum Language {
+  EN
+  HI
+}
+
+enum ShareMethod {
+  PNG
+  LINK
+}
+
+enum Decision {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Delivery {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+}
+
+model Designer {
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt          DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime            @default(now()) @updatedAt @db.Timestamptz(3)
+  fullName           String
+  email              String              @unique
+  whatsapp           String
+  company            String?
+  passwordHash       String
+  status             AccountStatus       @default(PENDING)
+  approvedAt         DateTime?           @db.Timestamptz(3)
+  deletedAt          DateTime?           @db.Timestamptz(3)
+  purgeAt            DateTime?           @db.Timestamptz(3)
+  previousStatus     AccountStatus?
+  nextDesignNumber   BigInt              @default(1)
+  designerPreference DesignerPreference?
+  invitationList     Invitation[]
+  designList         Design[]
+  designImageList    DesignImage[]
+  traderList         Trader[]
+  shareList          Share[]
+  trackingRecordList TrackingRecord[]
+  sharedImageList    SharedImage[]
+  shareLinkList      ShareLink[]
+  downloadLogList    DownloadLog[]
+  storageUsage       StorageUsage?
+  storageRequestList StorageRequest[]
+  passwordOtpList    PasswordOtp[]
+  weeklyReportList   WeeklyReport[]
+  emailLogList       EmailLog[]
+  sessionList        Session[]
+  auditLogList       AuditLog[]
+
+  @@index([status, purgeAt])
+  @@map("designers")
+}
+
+model DesignerPreference {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  theme      Theme    @default(LIGHT)
+  language   Language @default(EN)
+  designerId String   @db.Uuid
+  designer   Designer @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([designerId])
+  @@map("designer_preferences")
+}
+
+model Invitation {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  email      String
+  tokenHash  String    @unique
+  expiresAt  DateTime  @db.Timestamptz(3)
+  acceptedAt DateTime? @db.Timestamptz(3)
+  designerId String    @db.Uuid
+  designer   Designer  @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([email, expiresAt])
+  @@map("invitations")
+}
+
+model Design {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+  code        String
+  deletedAt   DateTime?    @db.Timestamptz(3)
+  designerId  String       @db.Uuid
+  designer    Designer     @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  designImage DesignImage?
+  shareList   Share[]
+
+  @@unique([designerId, code])
+  @@unique([designerId, id])
+  @@index([designerId, deletedAt, createdAt])
+  @@index([designerId, createdAt(sort: Desc), id(sort: Desc)], map: "designs_recent_idx")
+  @@map("designs")
+}
+
+model DesignImage {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  objectKey    String   @unique
+  thumbnailKey String   @unique
+  bytes        BigInt
+  mimeType     String
+  designerId   String   @db.Uuid
+  designer     Designer @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  designId     String   @db.Uuid
+  design       Design   @relation(fields: [designerId, designId], references: [designerId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([designerId, designId])
+  @@map("design_images")
+}
+
+model Trader {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  number     String
+  shopName   String
+  archivedAt DateTime? @db.Timestamptz(3)
+  designerId String    @db.Uuid
+  designer   Designer  @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  shareList  Share[]
+
+  @@unique([designerId, number])
+  @@unique([designerId, id])
+  @@index([designerId, archivedAt])
+  @@map("traders")
+}
+
+model Share {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @default(now()) @updatedAt @db.Timestamptz(3)
+  method         ShareMethod
+  designCode     String
+  traderNumber   String
+  shopName       String
+  designerId     String          @db.Uuid
+  designer       Designer        @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  designId       String          @db.Uuid
+  design         Design          @relation(fields: [designerId, designId], references: [designerId, id], onDelete: Cascade, onUpdate: NoAction)
+  traderId       String          @db.Uuid
+  trader         Trader          @relation(fields: [designerId, traderId], references: [designerId, id], onDelete: Cascade, onUpdate: NoAction)
+  trackingRecord TrackingRecord?
+  sharedImage    SharedImage?
+  shareLink      ShareLink?
+
+  @@unique([designerId, id])
+  @@index([designerId, designId, traderId, createdAt])
+  @@index([designerId, createdAt])
+  @@index([designerId, traderId])
+  @@map("shares")
+}
+
+model TrackingRecord {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  trackingId String   @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  designerId String   @db.Uuid
+  designer   Designer @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  shareId    String   @db.Uuid
+  share      Share    @relation(fields: [designerId, shareId], references: [designerId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([designerId, shareId])
+  @@map("tracking_records")
+}
+
+model SharedImage {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  objectKey  String   @unique
+  bytes      BigInt
+  designerId String   @db.Uuid
+  designer   Designer @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  shareId    String   @db.Uuid
+  share      Share    @relation(fields: [designerId, shareId], references: [designerId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([designerId, shareId])
+  @@map("shared_images")
+}
+
+model ShareLink {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+  tokenHash       String        @unique
+  passwordHash    String
+  expiresAt       DateTime      @default(dbgenerated("(CURRENT_TIMESTAMP + '24:00:00'::interval)")) @db.Timestamptz(3)
+  revokedAt       DateTime?     @db.Timestamptz(3)
+  downloads       Int           @default(0)
+  designerId      String        @db.Uuid
+  designer        Designer      @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  shareId         String        @db.Uuid
+  share           Share         @relation(fields: [designerId, shareId], references: [designerId, id], onDelete: Cascade, onUpdate: NoAction)
+  downloadLogList DownloadLog[]
+
+  @@unique([designerId, shareId])
+  @@unique([designerId, id])
+  @@index([designerId, expiresAt])
+  @@map("share_links")
+}
+
+model DownloadLog {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  designerId String    @db.Uuid
+  designer   Designer  @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  linkId     String    @db.Uuid
+  link       ShareLink @relation(fields: [designerId, linkId], references: [designerId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([designerId, linkId, createdAt])
+  @@map("download_logs")
+}
+
+model StorageUsage {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  limitBytes    BigInt   @default(500000000)
+  originalBytes BigInt   @default(0)
+  sharedBytes   BigInt   @default(0)
+  designerId    String   @db.Uuid
+  designer      Designer @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([designerId])
+  @@map("storage_usage")
+}
+
+model StorageRequest {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  requestedLimit BigInt
+  decision       Decision  @default(PENDING)
+  decidedAt      DateTime? @db.Timestamptz(3)
+  designerId     String    @db.Uuid
+  designer       Designer  @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([decision, createdAt])
+  @@map("storage_requests")
+}
+
+model PasswordOtp {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  codeHash   String
+  expiresAt  DateTime  @db.Timestamptz(3)
+  attempts   Int       @default(0)
+  consumedAt DateTime? @db.Timestamptz(3)
+  designerId String    @db.Uuid
+  designer   Designer  @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([designerId, createdAt])
+  @@map("password_otps")
+}
+
+model WeeklyReport {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @default(now()) @updatedAt @db.Timestamptz(3)
+  weekStart    DateTime   @db.Date
+  body         String
+  designerId   String     @db.Uuid
+  designer     Designer   @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  emailLogList EmailLog[]
+
+  @@unique([designerId, weekStart])
+  @@unique([designerId, id])
+  @@map("weekly_reports")
+}
+
+model EmailLog {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+  recipient  String
+  purpose    String
+  status     Delivery      @default(QUEUED)
+  providerId String?       @unique
+  sentAt     DateTime?     @db.Timestamptz(3)
+  designerId String        @db.Uuid
+  designer   Designer      @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  reportId   String?       @db.Uuid
+  report     WeeklyReport? @relation(fields: [designerId, reportId], references: [designerId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([designerId, createdAt])
+  @@map("email_logs")
+}
+
+model Session {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  tokenHash  String    @unique
+  expiresAt  DateTime  @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+  designerId String    @db.Uuid
+  designer   Designer  @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([designerId, expiresAt])
+  @@map("sessions")
+}
+
+model AuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  actor      String
+  action     String
+  designerId String   @db.Uuid
+  designer   Designer @relation(fields: [designerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([designerId, createdAt])
+  @@map("audit_logs")
+}
+
+model AdminLogin {
+  id          Int      @id
+  lastStep    BigInt
+  sessionHash String
+  expiresAt   DateTime @db.Timestamptz(3)
+
+  @@map("admin_login")
+}
+
+model ImageCleanup {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  original  String
+  thumbnail String
+  due       DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([due])
+  @@map("image_cleanup")
+}

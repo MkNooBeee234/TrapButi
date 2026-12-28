@@ -1,0 +1,181 @@
+.manager {
+  max-width: 1200px;
+  overflow-wrap: anywhere;
+}
+.manager header {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 32px;
+}
+.manager .brand {
+  margin-right: auto;
+  padding: 0;
+}
+.manager .title,
+.manager header,
+.manager .actions,
+.manager .filters,
+.manager .request {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.manager .filters,
+.manager [role="status"] {
+  margin-bottom: 16px;
+}
+.manager .search {
+  flex: 1;
+}
+.manager article {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 1fr 1fr;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+.manager article small,
+.manager [role="status"] {
+  color: var(--wine);
+  font-weight: 600;
+}
+.manager .actions {
+  justify-content: flex-end;
+}
+.manager .request {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.manager article p {
+  margin: 3px 0;
+  color: var(--muted);
+}
+.manager article h2 {
+  margin: 4px 0;
+  font-size: 21px;
+}
+.manager button:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 760px) {
+  .manager article {
+    grid-template-columns: 1fr;
+  }
+  .manager .actions {
+    justify-content: flex-start;
+  }
+  .manager header .brand {
+    width: 100%;
+  }
+  .manager .title .primary {
+    display: flex;
+  }
+}
+.adminOverview,
+.metrics,
+.adminCharts {
+  display: grid;
+  gap: 14px;
+}
+.adminOverview {
+  margin: 18px 0 24px;
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metrics button {
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  padding: 18px;
+}
+.metrics span,
+.adminOverview small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.metrics b,
+.adminCharts strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 8px;
+  color: var(--wine);
+}
+.metrics button:hover,
+.metrics button[aria-pressed="true"] {
+  border-color: var(--wine);
+}
+.adminCharts {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.trendHead {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.manager select {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+.manager option {
+  color: #1f2428;
+}
+.adminBars {
+  display: flex;
+  height: 64px;
+  margin: 12px 0 8px;
+  gap: clamp(2px, 0.6vw, 8px);
+}
+.adminBars button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.adminBars span {
+  background: var(--wine);
+  opacity: 0.8;
+  border-radius: 4px 4px 0 0;
+  width: 100%;
+}
+.adminBars button:hover span,
+.adminBars button[aria-pressed="true"] span {
+  opacity: 1;
+}
+.adminBars button[aria-pressed="true"] {
+  outline: 1px solid var(--wine);
+  outline-offset: 1px;
+}
+.manager .search {
+  min-width: min(200px, 100%);
+}
+@media (max-width: 760px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adminCharts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adminOverview .card {
+    padding: 14px;
+  }
+  .adminOverview small {
+    font-size: 12px;
+  }
+  .manager .search {
+    flex-basis: 70%;
+  }
+}

@@ -1,0 +1,8 @@
+{$API_ORIGIN} {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    request_body {
+        max_size 268435456
+    }
+    reverse_proxy backend:3001
+}

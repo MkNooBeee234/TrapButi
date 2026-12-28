@@ -1,0 +1,14 @@
+.env*
+!.env.example
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+*.log
+coverage/
+next-env.d.ts
+/backend/src/generated/
+
+.vercel/
+__pycache__/
+*.dump

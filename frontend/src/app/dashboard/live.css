@@ -1,0 +1,251 @@
+.overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 26px;
+}
+.overview h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.overview p,
+.empty p,
+.numbers {
+  color: var(--muted);
+}
+.numbers,
+.expiry,
+.paging {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 20px;
+  font-size: 13px;
+}
+.numbers b {
+  display: block;
+  font-size: 22px;
+  color: var(--ink);
+}
+.expiry {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.paging {
+  justify-content: center;
+}
+.paging button:disabled {
+  opacity: 0.4;
+}
+.compactStorage,
+.profileStorage {
+  margin: 18px 0;
+}
+.compactStorage {
+  display: none;
+}
+.mini .compactStorage {
+  display: block;
+}
+.missing,
+.empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty {
+  padding: 40px 16px;
+}
+.empty h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--ink);
+}
+.missing {
+  aspect-ratio: 4/3;
+  width: 100%;
+  background: var(--soft);
+  color: var(--wine);
+  font-size: 12px;
+}
+.rows .missing {
+  width: 76px;
+  font-size: 0;
+  gap: 0;
+}
+.content main {
+  overflow-wrap: anywhere;
+}
+.title > div {
+  min-width: 0;
+}
+.title .primary {
+  flex: none;
+}
+dialog img {
+  width: 100%;
+  border-radius: 10px;
+}
+dialog > p {
+  margin-top: 14px;
+}
+@media (max-width: 1000px) {
+  .overview {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 820px) {
+  .compactStorage {
+    display: block;
+  }
+}
+.picker {
+  border: 1px dashed var(--wine);
+  border-radius: 14px;
+  background: var(--paper);
+  padding: clamp(18px, 5vw, 54px) 12px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.picker > svg {
+  width: 36px;
+  height: 36px;
+  color: var(--wine);
+}
+.picker h2,
+.picker p {
+  margin: 0;
+}
+.photoActions,
+.queued,
+.queued strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.photoActions {
+  margin-top: 16px;
+  justify-content: center;
+}
+.uploader > .photoActions {
+  justify-content: space-between;
+}
+.queued {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.queued img {
+  width: 72px;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.editor {
+  margin-top: 14px;
+}
+.editor input {
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+.editor .originalPhoto {
+  object-fit: contain;
+  max-height: 58vh;
+}
+dialog:has(.originalPhoto) {
+  width: min(900px, 94vw);
+}
+dialog:has(.originalPhoto) > img {
+  display: none;
+}
+.saved,
+.queued strong,
+.uploader [role="alert"],
+.editor [role="alert"] {
+  color: var(--wine);
+  font-weight: 600;
+  padding: 8px 0;
+}
+.uploader button:disabled,
+.editor button:disabled {
+  opacity: 0.55;
+}
+.storageLink {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.upgrade {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.upgrade p,
+.upgrade small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 14px;
+}
+.upgrade form,
+.requestRow {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.upgrade .field {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.upgrade h3 {
+  font-size: 15px;
+  margin: 22px 0 8px;
+}
+.requestRow {
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.designerProfile form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0;
+}
+.designerProfile .field {
+  min-width: 0;
+}
+.designerProfile button {
+  justify-self: start;
+  grid-column: 1;
+}
+.designerProfile summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.designerProfile details {
+  padding: 18px 0;
+  margin-bottom: 20px;
+  border-block: 1px solid var(--line);
+}
+.designerProfile input[readonly] {
+  color: var(--muted);
+}
